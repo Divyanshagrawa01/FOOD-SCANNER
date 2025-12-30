@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Scanner - Home</title>
+    <style>
+        /* Basic CSS */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f8f9fa; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Navigation */
+        .navbar { background-color: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 1rem 0; }
+        .nav-brand { display: flex; align-items: center; gap: 10px; }
+        .nav-brand i { color: #4CAF50; font-size: 24px; }
+        .nav-brand h1 { font-size: 1.5rem; color: #333; }
+        .nav-menu { list-style: none; display: flex; gap: 2rem; }
+        .nav-menu a { text-decoration: none; color: #666; padding: 0.5rem 1rem; border-radius: 25px; }
+        .nav-menu a:hover, .nav-menu a.active { background-color: #4CAF50; color: white; }
+        
+        /* Hero */
+        .hero { padding: 4rem 0; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); }
+        .hero-content h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .hero-content p { font-size: 1.1rem; color: #666; margin-bottom: 2rem; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 50px; text-decoration: none; font-weight: 500; }
+        .btn-primary { background-color: #4CAF50; color: white; }
+        .btn-primary:hover { background-color: #388E3C; }
+        .btn-secondary { background-color: #2196F3; color: white; }
+        
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin: 2rem 0; }
+        .stat-card { background: white; padding: 2rem; border-radius: 10px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .stat-card i { font-size: 2rem; color: #4CAF50; margin-bottom: 1rem; }
+        .stat-card h3 { font-size: 2rem; margin: 1rem 0; }
+        
+        /* How It Works */
+        .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin: 3rem 0; }
+        .step { text-align: center; padding: 2rem; background: #f8f9fa; border-radius: 10px; }
+        .step i { font-size: 2rem; color: #4CAF50; margin-bottom: 1rem; }
+        
+        /* Footer */
+        .footer { background: #333; color: white; padding: 3rem 0; margin-top: 4rem; }
+        .footer-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+        .footer a { color: #ccc; text-decoration: none; }
+        .footer a:hover { color: #4CAF50; }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="nav-brand">
+                <i class="fas fa-apple-alt"></i>
+                <h1>Food Scanner</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/" class="active"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="/scan"><i class="fas fa-camera"></i> Scan Food</a></li>
+                <li><a href="/search/all"><i class="fas fa-search"></i> Search</a></li>
+                <li><a href="/database"><i class="fas fa-database"></i> Database</a></li>
+                <li><a href="/history"><i class="fas fa-history"></i> History</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;">
+            <div class="hero-content">
+                <h2>Scan Food, Know Nutrition</h2>
+                <p>Upload a photo of your food and instantly get detailed nutritional information including calories, protein, carbs, and more.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <a href="/scan" class="btn btn-primary">
+                        <i class="fas fa-camera"></i> Scan Food Now
+                    </a>
+                    <a href="/search/all" class="btn btn-secondary">
+                        <i class="fas fa-search"></i> Search Database
+                    </a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1490818387583-1baba5e638af?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" 
+                     alt="Food Scanner" style="width: 100%; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics -->
+    <div class="container" style="margin: 4rem auto;">
+        <h2 style="text-align: center; font-size: 2rem; margin-bottom: 2rem;">Quick Stats</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-utensils"></i>
+                <h3 th:text="${statistics != null ? statistics.totalFoods : 0}">0</h3>
+                <p>Foods in Database</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-camera"></i>
+                <h3 th:text="${statistics != null ? statistics.totalScans : 0}">0</h3>
+                <p>Total Scans</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-fire"></i>
+                <h3 th:text="${statistics != null ? statistics.avgCalories : '0.0'}">0.0</h3>
+                <p>Avg Calories</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>95%</h3>
+                <p>Accuracy Rate</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="container" style="margin: 4rem auto;">
+        <h2 style="text-align: center; font-size: 2rem; margin-bottom: 2rem;">How It Works</h2>
+        <div class="steps">
+            <div class="step">
+                <i class="fas fa-camera"></i>
+                <h3>Take a Photo</h3>
+                <p>Capture a clear photo of your food using your camera or upload an existing image.</p>
+            </div>
+            <div class="step">
+                <i class="fas fa-search"></i>
+                <h3>AI Analysis</h3>
+                <p>Our system analyzes the image to identify the food items.</p>
+            </div>
+            <div class="step">
+                <i class="fas fa-chart-pie"></i>
+                <h3>Get Nutrition</h3>
+                <p>Receive detailed nutritional information including calories and macronutrients.</p>
+            </div>
+            <div class="step">
+                <i class="fas fa-history"></i>
+                <h3>Track History</h3>
+                <p>Save and track your food scans for better diet management.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo Section -->
+    <div class="container" style="margin: 4rem auto; text-align: center;">
+        <h2 style="font-size: 2rem; margin-bottom: 2rem;">Quick Demo</h2>
+        <p style="margin-bottom: 2rem;">Try scanning these common foods (no camera needed):</p>
+        <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+            <a href="/demo-scan/apple" class="btn" style="background: #FF9800; color: white;">
+                <i class="fas fa-apple-alt"></i> Scan Apple
+            </a>
+            <a href="/demo-scan/banana" class="btn" style="background: #FF9800; color: white;">
+                <i class="fas fa-lemon"></i> Scan Banana
+            </a>
+            <a href="/demo-scan/pizza" class="btn" style="background: #FF9800; color: white;">
+                <i class="fas fa-pizza-slice"></i> Scan Pizza
+            </a>
+            <a href="/demo-scan/salad" class="btn" style="background: #FF9800; color: white;">
+                <i class="fas fa-leaf"></i> Scan Salad
+            </a>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="container" style="margin: 4rem auto; text-align: center; background: white; padding: 3rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <h2 style="font-size: 2rem; margin-bottom: 1rem;">Search Food Database</h2>
+        <p style="margin-bottom: 2rem; color: #666;">Look up nutritional information for any food</p>
+        <form action="/search" method="post" style="max-width: 500px; margin: 0 auto;">
+            <div style="display: flex; gap: 10px;">
+                <input type="text" name="foodName" placeholder="Enter food name (e.g., apple, pizza)" 
+                       style="flex: 1; padding: 12px; border: 2px solid #4CAF50; border-radius: 25px; font-size: 16px;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </form>
+        <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">Or browse our <a href="/database">complete food database</a></p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-apple-alt"></i>
+                    <h3>Food Scanner</h3>
+                    <p>Making nutrition tracking simple and accessible.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <a href="/">Home</a><br>
+                    <a href="/scan">Scan Food</a><br>
+                    <a href="/search/all">Search</a><br>
+                    <a href="/database">Database</a>
+                </div>
+                <div class="footer-info">
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-envelope"></i> info@foodscanner.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <div style="text-align: center; padding-top: 2rem; border-top: 1px solid #444; margin-top: 2rem;">
+                <p>&copy; 2023 Food Scanner. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add active class to current page
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.nav-menu a').forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

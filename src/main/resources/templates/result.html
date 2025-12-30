@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Result - Food Scanner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f8f9fa; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        .navbar { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 1rem 0; }
+        .nav-brand { display: flex; align-items: center; gap: 10px; }
+        .nav-brand i { color: #4CAF50; font-size: 24px; }
+        .nav-brand h1 { font-size: 1.5rem; }
+        .nav-menu { list-style: none; display: flex; gap: 2rem; }
+        .nav-menu a { text-decoration: none; color: #666; padding: 0.5rem 1rem; border-radius: 25px; }
+
+        .result-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+        }
+
+        .calorie-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            margin: 2rem auto;
+        }
+        .calorie-circle .value { font-size: 2.5rem; font-weight: bold; }
+        .calorie-circle .label { font-size: 0.9rem; opacity: 0.9; }
+
+        .nutrients-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .nutrient-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .nutrient-card i { font-size: 2rem; color: #4CAF50; margin-bottom: 0.5rem; }
+        .nutrient-value { display: block; font-size: 1.5rem; font-weight: bold; margin-top: 0.5rem; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            margin: 5px;
+        }
+        .btn-primary { background: #4CAF50; color: white; }
+        .btn-secondary { background: #2196F3; color: white; }
+
+        .no-result { text-align: center; padding: 4rem 0; }
+        .no-result i { font-size: 4rem; color: #ccc; margin-bottom: 1rem; }
+    </style>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="nav-brand">
+            <i class="fas fa-apple-alt"></i>
+            <h1>Food Scanner</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="/scan"><i class="fas fa-camera"></i> Scan Food</a></li>
+            <li><a href="/search/all"><i class="fas fa-search"></i> Search</a></li>
+            <li><a href="/database"><i class="fas fa-database"></i> Database</a></li>
+            <li><a href="/history"><i class="fas fa-history"></i> History</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container" th:if="${success}">
+    <div style="background: #e8f5e9; color: #2e7d32; padding: 1rem; border-radius: 5px; margin: 1rem 0; border-left: 4px solid #2e7d32;">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${success}"></span>
+    </div>
+</div>
+
+<div class="container" th:if="${message}">
+    <div style="background: #fff3e0; color: #ef6c00; padding: 1rem; border-radius: 5px; margin: 1rem 0; border-left: 4px solid #ef6c00;">
+        <i class="fas fa-info-circle"></i>
+        <span th:text="${message}"></span>
+    </div>
+</div>
+
+<!-- ACTUAL RESULT -->
+<div class="container" th:if="${scan != null or food != null}">
+    <div class="result-card">
+
+        <h1 style="text-align: center; margin-bottom: 1rem;">
+            <span th:if="${scan != null}" th:text="${scan.foodName}">Food Name</span>
+            <span th:if="${food != null}" th:text="${food.foodName}">Food Name</span>
+        </h1>
+
+        <div class="calorie-circle">
+            <div class="value">
+                <span th:if="${scan != null}"
+                      th:text="${#numbers.formatDecimal(scan.caloriesDetected, 0, 0)}">0</span>
+                <span th:if="${food != null}"
+                      th:text="${#numbers.formatDecimal(food.calories, 0, 0)}">0</span>
+            </div>
+            <div class="label">CALORIES</div>
+        </div>
+
+        <div th:if="${scan != null && scan.confidenceScore != null}" style="text-align:center;">
+            <p>Confidence:
+                <span th:text="${#numbers.formatDecimal(scan.confidenceScore, 1, 1)}"></span>%
+            </p>
+            <div style="width: 200px; height: 10px; background: #e0e0e0; margin: 10px auto;">
+                <div th:style="'width:' + ${scan.confidenceScore} + '%; height:100%; background:#4CAF50;'"></div>
+            </div>
+        </div>
+
+        <h2 style="text-align: center; margin: 2rem 0 1rem;">Nutrition Information</h2>
+
+        <div class="nutrients-grid">
+
+            <!-- PROTEIN -->
+            <div class="nutrient-card">
+                <i class="fas fa-drumstick-bite"></i>
+                <div>Protein</div>
+                <div class="nutrient-value">
+                    <span th:if="${scan != null}" th:text="${nutrients.protein}">0</span>
+                    <span th:if="${food != null}" th:text="${food.protein}">0</span> g
+                </div>
+            </div>
+
+            <!-- CARBS -->
+            <div class="nutrient-card">
+                <i class="fas fa-bread-slice"></i>
+                <div>Carbs</div>
+                <div class="nutrient-value">
+                    <span th:if="${scan != null}" th:text="${nutrients.carbs}">0</span>
+                    <span th:if="${food != null}" th:text="${food.carbs}">0</span> g
+                </div>
+            </div>
+
+            <!-- FATS -->
+            <div class="nutrient-card">
+                <i class="fas fa-oil-can"></i>
+                <div>Fat</div>
+                <div class="nutrient-value">
+                    <span th:if="${scan != null}" th:text="${nutrients.fats}">0</span>
+                    <span th:if="${food != null}" th:text="${food.fats}">0</span> g
+                </div>
+            </div>
+
+            <!-- FIBER -->
+            <div class="nutrient-card">
+                <i class="fas fa-wheat"></i>
+                <div>Fiber</div>
+                <div class="nutrient-value">
+                    <span th:if="${scan != null}" th:text="${nutrients.fiber}">0</span>
+                    <span th:if="${food != null}" th:text="${food.fiber != null ? food.fiber : 0}">0</span> g
+                </div>
+            </div>
+
+            <!-- SUGAR -->
+            <div class="nutrient-card">
+                <i class="fas fa-candy-cane"></i>
+                <div>Sugar</div>
+                <div class="nutrient-value">
+                    <span th:if="${scan != null}" th:text="${nutrients.sugar}">0</span>
+                    <span th:if="${food != null}" th:text="${food.sugar != null ? food.sugar : 0}">0</span> g
+                </div>
+            </div>
+
+            <!-- SODIUM -->
+            <div class="nutrient-card">
+                <i class="fas fa-mortar-pestle"></i>
+                <div>Sodium</div>
+                <div class="nutrient-value">
+                    <span th:if="${scan != null}" th:text="${nutrients.sodium}">0</span>
+                    <span th:if="${food != null}" th:text="${food.sodium != null ? food.sodium : 0}">0</span> mg
+                </div>
+            </div>
+
+        </div>
+
+        <div style="text-align:center; margin-top:3rem;">
+            <a href="/scan" class="btn btn-primary"><i class="fas fa-redo"></i> Scan Another Food</a>
+            <a href="/search/all" class="btn btn-secondary"><i class="fas fa-search"></i> Search More Foods</a>
+            <a href="/history" class="btn" style="background:#9C27B0; color:white;">
+                <i class="fas fa-history"></i> View History
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<div class="container" th:unless="${scan != null or food != null}">
+    <div class="no-result">
+        <i class="fas fa-search"></i>
+        <h2>No Scan Results Found</h2>
+        <p>Please scan a food or search first.</p>
+        <a href="/scan" class="btn btn-primary"><i class="fas fa-camera"></i> Scan Food</a>
+        <a href="/search/all" class="btn btn-secondary"><i class="fas fa-search"></i> Search Database</a>
+    </div>
+</div>
+
+</body>
+</html>

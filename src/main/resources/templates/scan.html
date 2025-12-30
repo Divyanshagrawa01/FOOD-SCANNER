@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Food - Food Scanner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f8f9fa; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        
+        /* Navigation */
+        .navbar { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 1rem 0; }
+        .nav-brand { display: flex; align-items: center; gap: 10px; }
+        .nav-brand i { color: #4CAF50; font-size: 24px; }
+        .nav-brand h1 { font-size: 1.5rem; }
+        .nav-menu { list-style: none; display: flex; gap: 2rem; }
+        .nav-menu a { text-decoration: none; color: #666; padding: 0.5rem 1rem; border-radius: 25px; }
+        .nav-menu a.active { background: #4CAF50; color: white; }
+        
+        /* Upload Area */
+        .upload-area { 
+            background: white; 
+            border: 3px dashed #4CAF50; 
+            border-radius: 15px; 
+            padding: 3rem; 
+            text-align: center; 
+            margin: 2rem 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .upload-area:hover { border-color: #388E3C; background: #f8fff8; }
+        .upload-area i { font-size: 4rem; color: #4CAF50; margin-bottom: 1rem; }
+        
+        /* Buttons */
+        .btn { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            padding: 12px 24px; 
+            border-radius: 50px; 
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            margin: 5px;
+        }
+        .btn-primary { background: #4CAF50; color: white; }
+        .btn-secondary { background: #2196F3; color: white; }
+        .btn-demo { background: #FF9800; color: white; }
+        
+        /* Demo Section */
+        .demo-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 1rem; 
+            margin: 2rem 0;
+        }
+        .demo-item { 
+            background: white; 
+            padding: 1rem; 
+            border-radius: 10px; 
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .demo-item:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .demo-item img { width: 100px; height: 100px; object-fit: cover; border-radius: 10px; }
+        
+        /* Alerts */
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-error { background: #ffebee; color: #c62828; border-left: 4px solid #c62828; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #2e7d32; }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="nav-brand">
+                <i class="fas fa-apple-alt"></i>
+                <h1>Food Scanner</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="/scan" class="active"><i class="fas fa-camera"></i> Scan Food</a></li>
+                <li><a href="/search/all"><i class="fas fa-search"></i> Search</a></li>
+                <li><a href="/database"><i class="fas fa-database"></i> Database</a></li>
+                <li><a href="/history"><i class="fas fa-history"></i> History</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    <div class="container">
+        <div th:if="${error}" class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${error}"></span>
+        </div>
+        
+        <div th:if="${success}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${success}"></span>
+        </div>
+    </div>
+
+    <!-- Scan Section -->
+    <div class="container">
+        <h1 style="text-align: center; margin-bottom: 0.5rem;">Scan Your Food</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 2rem;">Upload a photo of your food to analyze its nutritional content</p>
+        
+        <!-- Upload Form -->
+        <div class="upload-area" id="uploadArea">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h2>Drag & Drop Food Image</h2>
+            <p style="margin: 1rem 0;">or click to browse</p>
+            
+            <form id="uploadForm" action="/scan/upload" method="post" enctype="multipart/form-data">
+                <input type="file" id="imageInput" name="image" accept="image/*" style="display: none;">
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('imageInput').click()">
+                    <i class="fas fa-folder-open"></i> Choose File
+                </button>
+                <button type="submit" class="btn btn-secondary" id="uploadBtn" style="display: none;">
+                    <i class="fas fa-search"></i> Analyze Food
+                </button>
+            </form>
+            
+            <div style="margin-top: 2rem; color: #666; font-size: 0.9rem;">
+                <p><i class="fas fa-info-circle"></i> Supported formats: JPG, PNG</p>
+                <p><i class="fas fa-info-circle"></i> Maximum file size: 10MB</p>
+            </div>
+        </div>
+        
+        <!-- Preview Area -->
+        <div id="previewArea" style="display: none; text-align: center; margin: 2rem 0;">
+            <h3>Preview</h3>
+            <img id="imagePreview" src="" alt="Food Preview" style="max-width: 300px; border-radius: 10px; margin: 1rem 0;">
+            <div>
+                <button class="btn btn-secondary" onclick="document.getElementById('imageInput').click()">
+                    <i class="fas fa-exchange-alt"></i> Change Image
+                </button>
+                <button type="submit" form="uploadForm" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Analyze Now
+                </button>
+            </div>
+        </div>
+        
+        <!-- Demo Section -->
+        <div style="text-align: center; margin: 3rem 0;">
+            <h2>Quick Demo (No camera needed)</h2>
+            <p style="margin: 1rem 0; color: #666;">Try scanning these common foods:</p>
+            
+            <div class="demo-grid">
+                <div class="demo-item" onclick="scanDemo('apple')">
+                    <img src="https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Apple">
+                    <h4>Apple</h4>
+                    <p>~95 calories</p>
+                </div>
+                <div class="demo-item" onclick="scanDemo('banana')">
+                    <img src="https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Banana">
+                    <h4>Banana</h4>
+                    <p>~105 calories</p>
+                </div>
+                <div class="demo-item" onclick="scanDemo('pizza')">
+                    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Pizza">
+                    <h4>Pizza</h4>
+                    <p>~285 calories</p>
+                </div>
+                <div class="demo-item" onclick="scanDemo('salad')">
+                    <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Salad">
+                    <h4>Salad</h4>
+                    <p>~50 calories</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <a href="/demo-scan/apple" class="btn btn-demo"><i class="fas fa-apple-alt"></i> Apple</a>
+                <a href="/demo-scan/banana" class="btn btn-demo"><i class="fas fa-lemon"></i> Banana</a>
+                <a href="/demo-scan/pizza" class="btn btn-demo"><i class="fas fa-pizza-slice"></i> Pizza</a>
+                <a href="/demo-scan/salad" class="btn btn-demo"><i class="fas fa-leaf"></i> Salad</a>
+            </div>
+        </div>
+        
+        <!-- Search Option -->
+        <div style="text-align: center; background: white; padding: 2rem; border-radius: 10px; margin: 2rem 0;">
+            <h3>Or Search for Food</h3>
+            <form action="/search" method="post" style="margin: 1rem 0;">
+                <input type="text" name="foodName" placeholder="Enter food name" 
+                       style="padding: 12px; border: 2px solid #4CAF50; border-radius: 25px; width: 300px; font-size: 16px;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // File upload handling
+        const imageInput = document.getElementById('imageInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const previewArea = document.getElementById('previewArea');
+        const imagePreview = document.getElementById('imagePreview');
+        
+        // When file is selected
+        imageInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                
+                // Check file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size should be less than 10MB');
+                    return;
+                }
+                
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    uploadArea.style.display = 'none';
+                    previewArea.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#388E3C';
+            this.style.backgroundColor = '#f0fff0';
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#4CAF50';
+            this.style.backgroundColor = 'white';
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#4CAF50';
+            this.style.backgroundColor = 'white';
+            
+            if (e.dataTransfer.files.length) {
+                imageInput.files = e.dataTransfer.files;
+                imageInput.dispatchEvent(new Event('change'));
+            }
+        });
+        
+        // Demo scan function
+        function scanDemo(foodName) {
+            window.location.href = '/demo-scan/' + foodName;
+        }
+        
+        // Click anywhere in upload area to select file
+        uploadArea.addEventListener('click', function() {
+            imageInput.click();
+        });
+    </script>
+</body>
+</html>
